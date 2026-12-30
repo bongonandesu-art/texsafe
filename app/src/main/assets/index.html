@@ -1,0 +1,1484 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="light-black">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>TexSafe v2.3</title>
+  <style>
+    /* 共通ベース（ライト系） */
+    :root,
+    :root[data-theme="light-black"],
+    :root[data-theme="light-blue"] {
+      color-scheme: light;
+      --bg-body: #ffffff;
+      --app-bg: #ffffff;
+      --input-bg: #fafafa;
+      --input-focus-bg: #ffffff;
+      --input-border: #dddddd;
+      --placeholder-color: #999999;
+
+      --toolbar-bg: #f0f2f5;
+      --toolbar-border: #dcdcdc;
+      --btn-close-bg: #e0e0e0;
+      --btn-close-fg: #333333;
+      --btn-clear-bg: #ffebee;
+      --btn-clear-fg: #c62828;
+
+      /* Ｃ履歴：ティール系 */
+      --btn-clip-bg: #e0f2f1;
+      --btn-clip-fg: #00695c;
+      --clip-list-bg: #f2faf9;
+      --clip-list-border: #d9ecea;
+
+      /* 定型・履歴：ブルー系 */
+      --btn-tab-bg: #e3f2fd;
+      --btn-tab-fg: #1565c0;
+      --btn-ok-bg: #1976d2;
+      --btn-ok-fg: #ffffff;
+
+      --list-bg: #ffffff;
+      --list-border: #eeeeee;
+      --list-empty: #999999;
+      --list-pressing: #e8f0fe;
+
+      --modal-bg: #ffffff;
+      --modal-text: #333333;
+      --modal-border: #eeeeee;
+      --modal-cancel-fg: #666666;
+      --modal-ok-fg: #d32f2f;
+      --modal-disabled-fg: #bbbbbb;
+      --modal-active-bg: #f0f0f0;
+
+      --toast-bg: rgba(30, 30, 30, 0.88);
+      --toast-fg: #ffffff;
+    }
+
+    /* 1. ライト：黒文字 ＆ 黒枠 */
+    :root[data-theme="light-black"] {
+      --accent-color: #222222;
+    }
+
+    /* 2. ライト：濃い青文字 ＆ 濃い青枠 */
+    :root[data-theme="light-blue"] {
+      --accent-color: #0b3d91;
+    }
+
+    /* 共通ベース（ダーク系） */
+    :root[data-theme="dark-white"],
+    :root[data-theme="dark-green"] {
+      color-scheme: dark;
+      --bg-body: #1e1e1e;
+      --app-bg: #1e1e1e;
+      --input-bg: #262626;
+      --input-focus-bg: #2c2c2c;
+      --input-border: #3d3d42;
+      --placeholder-color: #777777;
+
+      --toolbar-bg: #252528;
+      --toolbar-border: #36363a;
+      --btn-close-bg: #3a3a3f;
+      --btn-close-fg: #e0e0e0;
+      --btn-clear-bg: #4a2326;
+      --btn-clear-fg: #ef9a9a;
+
+      /* Ｃ履歴：ティール系 */
+      --btn-clip-bg: #163834;
+      --btn-clip-fg: #80cbc4;
+      --clip-list-bg: #172322;
+      --clip-list-border: #253836;
+
+      /* 定型・履歴：ブルー系 */
+      --btn-tab-bg: #1e3a5f;
+      --btn-tab-fg: #90caf9;
+      --btn-ok-bg: #2176d2;
+      --btn-ok-fg: #ffffff;
+
+      --list-bg: #1e1e1e;
+      --list-border: #2e2e32;
+      --list-empty: #777777;
+      --list-pressing: #2c3748;
+
+      --modal-bg: #2a2a2d;
+      --modal-text: #e6e6e6;
+      --modal-border: #3d3d42;
+      --modal-cancel-fg: #aaaaaa;
+      --modal-ok-fg: #ef5350;
+      --modal-disabled-fg: #55555a;
+      --modal-active-bg: #36363a;
+
+      --toast-bg: rgba(235, 235, 235, 0.92);
+      --toast-fg: #1e1e1e;
+    }
+
+    /* 3. ダーク：白文字 ＆ 白枠 */
+    :root[data-theme="dark-white"] {
+      --accent-color: #eeeeee;
+    }
+
+    /* 4. ダーク：明るめ緑文字 ＆ 明るめ緑枠 */
+    :root[data-theme="dark-green"] {
+      --accent-color: #4ade80;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-body);
+      overflow: hidden;
+    }
+
+    .screen-root {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: var(--bg-body);
+    }
+
+    .app-window {
+      width: 100%;
+      height: 100%;
+      background-color: var(--app-bg);
+      border: 3px solid var(--accent-color);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .input-area {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      padding: 10px;
+      background-color: var(--app-bg);
+    }
+
+    #memo-input {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 100%;
+      height: 100%;
+      border: 1px solid var(--input-border);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 16px;
+      line-height: 1.5;
+      resize: none;
+      outline: none;
+      background-color: var(--input-bg);
+      color: var(--accent-color);
+    }
+
+    #memo-input::placeholder {
+      color: var(--placeholder-color);
+    }
+
+    #memo-input:focus {
+      border-color: var(--accent-color);
+      background-color: var(--input-focus-bg);
+    }
+
+    .toolbar {
+      flex: none;
+      height: 56px;
+      background-color: var(--toolbar-bg);
+      border-top: 1px solid var(--toolbar-border);
+      border-bottom: 1px solid var(--toolbar-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 6px;
+      gap: 5px;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .toolbar button {
+      flex: 1;
+      min-width: 0;
+      height: 42px;
+      border: 2px solid transparent;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.08s;
+    }
+
+    .toolbar button:active {
+      opacity: 0.75;
+      transform: scale(0.95);
+    }
+
+    .toolbar button svg {
+      width: 21px;
+      height: 21px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.1;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      pointer-events: none;
+    }
+
+    .btn-close { background-color: var(--btn-close-bg); color: var(--btn-close-fg); }
+    .btn-clear { background-color: var(--btn-clear-bg); color: var(--btn-clear-fg); }
+    .btn-clip  { background-color: var(--btn-clip-bg);  color: var(--btn-clip-fg); opacity: 0.52; }
+    .btn-tab   { background-color: var(--btn-tab-bg);   color: var(--btn-tab-fg);  opacity: 0.52; }
+    .btn-clip.active,
+    .btn-tab.active {
+      opacity: 1;
+      border-color: var(--accent-color);
+    }
+    .btn-ok    { background-color: var(--btn-ok-bg);    color: var(--btn-ok-fg); }
+
+    .bottom-area {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--list-bg);
+    }
+
+    .panel {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      flex-direction: column;
+    }
+
+    .panel.active {
+      display: flex;
+    }
+
+    .list-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      background-color: var(--list-bg);
+    }
+
+    .list-empty {
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: var(--list-empty);
+      font-size: 14px;
+    }
+
+    .list-item {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--list-border);
+      font-size: 14px;
+      line-height: 1.4;
+      color: var(--accent-color);
+      white-space: pre-wrap;
+      word-break: break-word;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .list-item.pressing {
+      background-color: var(--list-pressing);
+    }
+
+    .list-item-text {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    #clipboard-list {
+      background-color: var(--clip-list-bg);
+    }
+
+    #clipboard-list .list-item {
+      border-bottom-color: var(--clip-list-border);
+    }
+
+    .template-header {
+      flex: none;
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      padding: 8px 10px;
+      background-color: var(--toolbar-bg);
+      border-bottom: 1px solid var(--toolbar-border);
+    }
+
+    #template-input {
+      appearance: none;
+      -webkit-appearance: none;
+      flex: 1;
+      min-width: 0;
+      height: 42px;
+      border: 1px solid var(--input-border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 16px;
+      line-height: 1.35;
+      resize: none;
+      outline: none;
+      background-color: var(--input-bg);
+      color: var(--accent-color);
+    }
+
+    #template-input::placeholder {
+      color: var(--placeholder-color);
+    }
+
+    #template-input:focus {
+      border-color: var(--accent-color);
+      background-color: var(--input-focus-bg);
+    }
+
+    #btn-tpl-register {
+      flex: none;
+      padding: 0 14px;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      background-color: var(--btn-ok-bg);
+      color: var(--btn-ok-fg);
+      white-space: nowrap;
+    }
+
+    #btn-tpl-register:active {
+      opacity: 0.75;
+      transform: scale(0.97);
+    }
+
+    /* HTMLテスト用待機画面（ブラウザ単体テスト時のみ使用） */
+    .closed-screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background-color: #161618;
+      color: #fff;
+      text-align: center;
+      padding: 20px;
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+    }
+
+    .closed-screen.active {
+      display: flex;
+    }
+
+    .closed-inner {
+      width: 100%;
+      max-width: 320px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .closed-screen p {
+      font-size: 14px;
+      color: #ccc;
+      margin-bottom: 4px;
+    }
+
+    .test-btn {
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: bold;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .test-btn-reopen {
+      background-color: #1976d2;
+      color: #fff;
+    }
+
+    .test-btn-reboot {
+      background-color: #455a64;
+      color: #fff;
+      font-size: 13px;
+    }
+
+    .sim-box {
+      width: 100%;
+      margin-top: 6px;
+      padding-top: 12px;
+      border-top: 1px solid #333;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sim-label {
+      font-size: 12px;
+      color: #aaa;
+      text-align: left;
+    }
+
+    .sim-input {
+      width: 100%;
+      height: 52px;
+      border-radius: 6px;
+      border: 1px solid #555;
+      background-color: #26262a;
+      color: #fff;
+      padding: 8px;
+      font-size: 14px;
+      resize: none;
+      outline: none;
+    }
+
+    .test-btn-share {
+      background-color: #2e7d32;
+      color: #fff;
+      font-size: 13px;
+    }
+
+    .test-btn-clip {
+      background-color: #00695c;
+      color: #fff;
+      font-size: 13px;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.55);
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 280px;
+      background-color: var(--modal-bg);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+      text-align: center;
+    }
+
+    .modal-message {
+      padding: 22px 16px;
+      font-size: 16px;
+      color: var(--modal-text);
+      border-bottom: 1px solid var(--modal-border);
+    }
+
+    .modal-actions {
+      display: flex;
+      height: 46px;
+    }
+
+    .modal-actions button {
+      flex: 1;
+      border: none;
+      background: var(--modal-bg);
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .modal-actions button:active {
+      background-color: var(--modal-active-bg);
+    }
+
+    .modal-btn-cancel {
+      color: var(--modal-cancel-fg);
+      border-right: 1px solid var(--modal-border) !important;
+    }
+
+    .modal-btn-ok {
+      color: var(--modal-ok-fg);
+      font-weight: bold;
+    }
+
+    .menu-box {
+      width: 240px;
+      background-color: var(--modal-bg);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .menu-item {
+      height: 48px;
+      border: none;
+      border-bottom: 1px solid var(--modal-border);
+      background-color: var(--modal-bg);
+      color: var(--modal-text);
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .menu-item:last-child {
+      border-bottom: none;
+    }
+
+    .menu-item:active:not(:disabled) {
+      background-color: var(--modal-active-bg);
+    }
+
+    .menu-item:disabled {
+      color: var(--modal-disabled-fg);
+      cursor: default;
+    }
+
+    .menu-item.danger {
+      color: var(--modal-ok-fg);
+      font-weight: bold;
+    }
+
+    .menu-item.cancel {
+      color: var(--modal-cancel-fg);
+      font-size: 14px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: var(--toast-bg);
+      color: var(--toast-fg);
+      padding: 8px 18px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: bold;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 200;
+      white-space: nowrap;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="screen-root" id="screen-root">
+    <div class="app-window" id="app-window">
+      <div class="input-area">
+        <textarea id="memo-input" placeholder="テキストを入力..."></textarea>
+      </div>
+
+      <div class="toolbar" id="toolbar">
+        <button type="button" class="btn-close" id="btn-close" aria-label="閉じる">
+          <svg viewBox="0 0 24 24">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+
+        <button type="button" class="btn-clear" id="btn-clear" aria-label="消去">
+          <svg viewBox="0 0 24 24">
+            <path d="M21 5H9l-7 7 7 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/>
+            <path d="M17 9.5l-5 5M12 9.5l5 5"/>
+          </svg>
+        </button>
+
+        <button type="button" class="btn-clip" id="btn-tab-clipboard" aria-label="クリップボード履歴">
+          <svg viewBox="0 0 24 24">
+            <path d="M18 8h1a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-1"/>
+            <path d="M13 4h2a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+            <rect x="7" y="2" width="6" height="3.5" rx="1"/>
+            <path d="M6.5 10h7M6.5 13.5h5"/>
+          </svg>
+        </button>
+
+        <button type="button" class="btn-tab" id="btn-tab-template" aria-label="定型">
+          <svg viewBox="0 0 24 24">
+            <path d="M9 6h11M9 12h11M9 18h11"/>
+            <circle cx="4.5" cy="6" r="1.2" fill="currentColor" stroke="none"/>
+            <circle cx="4.5" cy="12" r="1.2" fill="currentColor" stroke="none"/>
+            <circle cx="4.5" cy="18" r="1.2" fill="currentColor" stroke="none"/>
+          </svg>
+        </button>
+
+        <button type="button" class="btn-tab active" id="btn-tab-history" aria-label="履歴">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+            <path d="M3 3v5h5"/>
+            <path d="M12 7v5l3 2"/>
+          </svg>
+        </button>
+
+        <button type="button" class="btn-ok" id="btn-ok" aria-label="OK">
+          <svg viewBox="0 0 24 24">
+            <path d="M20 6L9 17l-5-5"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="bottom-area">
+        <div class="panel" id="panel-clipboard">
+          <div class="list-scroll" id="clipboard-list"></div>
+        </div>
+
+        <div class="panel" id="panel-template">
+          <div class="template-header">
+            <textarea id="template-input" placeholder="定型文を入力..."></textarea>
+            <button type="button" id="btn-tpl-register">登録</button>
+          </div>
+          <div class="list-scroll" id="template-list"></div>
+        </div>
+
+        <div class="panel active" id="panel-history">
+          <div class="list-scroll" id="history-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="closed-screen" id="closed-screen">
+      <div class="closed-inner">
+        <p>TexSafeを閉じました（HTMLテスト用画面）</p>
+        <button type="button" class="test-btn test-btn-reopen" id="btn-reopen">アプリを開く（入力途中を再開）</button>
+        <button type="button" class="test-btn test-btn-reboot" id="btn-simulate-reboot">スマホ再起動をシミュレートして開く</button>
+
+        <div class="sim-box">
+          <div class="sim-label">外部コピー（Ｃ履歴）疑似記録テスト：</div>
+          <textarea class="sim-input" id="clip-test-input" placeholder="他アプリでコピーした想定のテキスト...">https://example.com/copied-from-other-app</textarea>
+          <button type="button" class="test-btn test-btn-clip" id="btn-simulate-clip">外部コピーをＣ履歴に追加して開く</button>
+        </div>
+
+        <div class="sim-box">
+          <div class="sim-label">外部アプリからの「共有」疑似受信テスト：</div>
+          <textarea class="sim-input" id="share-test-input" placeholder="共有するテキストを入力...">他アプリから共有されたテキストです。</textarea>
+          <button type="button" class="test-btn test-btn-share" id="btn-simulate-share">共有受信をシミュレートして開く</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="tpl-menu-modal">
+    <div class="menu-box">
+      <button type="button" class="menu-item" id="tpl-move-top">一番上へ</button>
+      <button type="button" class="menu-item" id="tpl-move-up">1つ上へ</button>
+      <button type="button" class="menu-item" id="tpl-move-down">1つ下へ</button>
+      <button type="button" class="menu-item" id="tpl-move-bottom">一番下へ</button>
+      <button type="button" class="menu-item danger" id="tpl-action-delete">削除</button>
+      <button type="button" class="menu-item cancel" id="tpl-menu-cancel">キャンセル</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="delete-modal">
+    <div class="modal-box">
+      <div class="modal-message" id="delete-modal-msg">消去しますか？</div>
+      <div class="modal-actions">
+        <button type="button" class="modal-btn-cancel" id="modal-cancel">キャンセル</button>
+        <button type="button" class="modal-btn-ok" id="modal-ok">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const isNative = Boolean(window.AndroidBridge);
+
+      const KEY_DRAFT         = 'texsafe_draft_v1';
+      const KEY_HISTORY       = 'texsafe_history_v1';
+      const KEY_TEMPLATES     = 'texsafe_templates_v2';
+      const KEY_CLIPBOARD     = 'texsafe_clipboard_v2';
+      const KEY_THEME         = 'texsafe_theme_v1';
+      const KEY_LAST_OWN_COPY = 'texsafe_last_own_copy_v2';
+
+      const MAX_CLIPBOARD_ITEMS = 100;
+
+      const THEMES = ['light-black', 'light-blue', 'dark-white', 'dark-green'];
+      const THEME_LABELS = {
+        'light-black': 'ライト（黒）',
+        'light-blue':  'ライト（濃青）',
+        'dark-white':  'ダーク（白）',
+        'dark-green':  'ダーク（緑）'
+      };
+
+      const appWindow = document.getElementById('app-window');
+      const closedScreen = document.getElementById('closed-screen');
+      const memoInput = document.getElementById('memo-input');
+      const toolbar = document.getElementById('toolbar');
+
+      const btnClose = document.getElementById('btn-close');
+      const btnClear = document.getElementById('btn-clear');
+      const btnTabClipboard = document.getElementById('btn-tab-clipboard');
+      const btnTabTemplate = document.getElementById('btn-tab-template');
+      const btnTabHistory = document.getElementById('btn-tab-history');
+      const btnOk = document.getElementById('btn-ok');
+
+      const panelClipboard = document.getElementById('panel-clipboard');
+      const panelTemplate = document.getElementById('panel-template');
+      const panelHistory = document.getElementById('panel-history');
+
+      const clipboardListEl = document.getElementById('clipboard-list');
+      const templateListEl = document.getElementById('template-list');
+      const historyListEl = document.getElementById('history-list');
+      const templateInput = document.getElementById('template-input');
+      const btnTplRegister = document.getElementById('btn-tpl-register');
+
+      const btnReopen = document.getElementById('btn-reopen');
+      const btnSimulateReboot = document.getElementById('btn-simulate-reboot');
+      const clipTestInput = document.getElementById('clip-test-input');
+      const btnSimulateClip = document.getElementById('btn-simulate-clip');
+      const shareTestInput = document.getElementById('share-test-input');
+      const btnSimulateShare = document.getElementById('btn-simulate-share');
+
+      const tplMenuModal = document.getElementById('tpl-menu-modal');
+      const tplMoveTop = document.getElementById('tpl-move-top');
+      const tplMoveUp = document.getElementById('tpl-move-up');
+      const tplMoveDown = document.getElementById('tpl-move-down');
+      const tplMoveBottom = document.getElementById('tpl-move-bottom');
+      const tplActionDelete = document.getElementById('tpl-action-delete');
+      const tplMenuCancel = document.getElementById('tpl-menu-cancel');
+
+      const deleteModal = document.getElementById('delete-modal');
+      const deleteModalMsg = document.getElementById('delete-modal-msg');
+      const modalCancel = document.getElementById('modal-cancel');
+      const modalOk = document.getElementById('modal-ok');
+      const toastEl = document.getElementById('toast');
+
+      let historyList = [];
+      let templateList = [];
+      let clipboardList = [];
+      let activeTab = 'history';
+      let activeTplMenuIndex = null;
+      let pendingDelete = null;
+      let toastTimer = null;
+
+      let lastSelStart = 0;
+      let lastSelEnd = 0;
+
+      function safeGetStorage(key) {
+        try {
+          return localStorage.getItem(key);
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function safeSetStorage(key, value) {
+        try {
+          localStorage.setItem(key, value);
+          return true;
+        } catch (e) {
+          showToast('ストレージへの保存に失敗しました');
+          return false;
+        }
+      }
+
+      function syncCursorPosition() {
+        if (document.activeElement === memoInput) {
+          lastSelStart = memoInput.selectionStart ?? memoInput.value.length;
+          lastSelEnd = memoInput.selectionEnd ?? lastSelStart;
+        }
+      }
+
+      function setCursorToEnd() {
+        const len = memoInput.value.length;
+        lastSelStart = len;
+        lastSelEnd = len;
+      }
+
+      document.addEventListener('selectionchange', syncCursorPosition);
+      ['input', 'keyup', 'mouseup', 'touchend', 'click', 'focus'].forEach((evt) => {
+        memoInput.addEventListener(evt, syncCursorPosition);
+      });
+
+      const colorSchemeMedia = window.matchMedia
+        ? window.matchMedia('(prefers-color-scheme: dark)')
+        : null;
+
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        void appWindow.offsetHeight;
+      }
+
+      function initTheme() {
+        let saved = safeGetStorage(KEY_THEME);
+        if (saved === 'light') saved = 'light-black';
+        if (saved === 'dark') saved = 'dark-white';
+
+        if (THEMES.includes(saved)) {
+          applyTheme(saved);
+        } else {
+          const isSystemDark = colorSchemeMedia ? colorSchemeMedia.matches : false;
+          applyTheme(isSystemDark ? 'dark-white' : 'light-black');
+        }
+      }
+
+      function rotateThemeByUser() {
+        const current = document.documentElement.getAttribute('data-theme');
+        const currentIndex = THEMES.indexOf(current);
+        const nextIndex = (currentIndex + 1) % THEMES.length;
+        const nextTheme = THEMES[nextIndex];
+
+        applyTheme(nextTheme);
+        safeSetStorage(KEY_THEME, nextTheme);
+        if (navigator.vibrate) navigator.vibrate(20);
+        showToast(THEME_LABELS[nextTheme]);
+      }
+
+      if (colorSchemeMedia) {
+        const handleSystemThemeChange = (e) => {
+          if (!safeGetStorage(KEY_THEME)) {
+            applyTheme(e.matches ? 'dark-white' : 'light-black');
+          }
+        };
+        if (colorSchemeMedia.addEventListener) {
+          colorSchemeMedia.addEventListener('change', handleSystemThemeChange);
+        } else if (colorSchemeMedia.addListener) {
+          colorSchemeMedia.addListener(handleSystemThemeChange);
+        }
+      }
+
+      let swStartX = 0;
+      let swStartY = 0;
+      let isSwiping = false;
+      let suppressClickUntil = 0;
+
+      toolbar.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        swStartX = e.clientX;
+        swStartY = e.clientY;
+        isSwiping = true;
+      });
+
+      toolbar.addEventListener('pointermove', (e) => {
+        if (!isSwiping) return;
+        const dx = e.clientX - swStartX;
+        const dy = e.clientY - swStartY;
+
+        if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+          isSwiping = false;
+          suppressClickUntil = Date.now() + 400;
+          rotateThemeByUser();
+        }
+      });
+
+      const endSwipe = () => {
+        isSwiping = false;
+      };
+      window.addEventListener('pointerup', endSwipe);
+      window.addEventListener('pointercancel', endSwipe);
+
+      toolbar.addEventListener('click', (e) => {
+        if (Date.now() < suppressClickUntil) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }, true);
+
+      function isEmpty(str) {
+        return !str || str.trim().length === 0;
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('show');
+        }, 1600);
+      }
+
+      function parseList(key) {
+        try {
+          const raw = safeGetStorage(key);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function loadState() {
+        historyList = parseList(KEY_HISTORY);
+        templateList = parseList(KEY_TEMPLATES);
+        clipboardList = parseList(KEY_CLIPBOARD);
+
+        const draft = safeGetStorage(KEY_DRAFT) || '';
+        memoInput.value = draft;
+        setCursorToEnd();
+      }
+
+      function saveDraft(text) {
+        safeSetStorage(KEY_DRAFT, text);
+      }
+
+      function saveHistory() {
+        safeSetStorage(KEY_HISTORY, JSON.stringify(historyList));
+      }
+
+      function saveTemplates() {
+        safeSetStorage(KEY_TEMPLATES, JSON.stringify(templateList));
+      }
+
+      function saveClipboard() {
+        safeSetStorage(KEY_CLIPBOARD, JSON.stringify(clipboardList));
+      }
+
+      function addToHistory(text) {
+        if (isEmpty(text)) return false;
+        if (historyList.length > 0 && historyList[0] === text) {
+          return false;
+        }
+        historyList.unshift(text);
+        saveHistory();
+        renderHistory();
+        historyListEl.scrollTop = 0;
+        return true;
+      }
+
+      function addToClipboardHistory(text, options) {
+        const isExternal = options && options.isExternal;
+        if (isEmpty(text)) return false;
+        const lastOwn = safeGetStorage(KEY_LAST_OWN_COPY) || '';
+        if (isExternal && text === lastOwn) return false;
+        if (clipboardList.length > 0 && clipboardList[0] === text) {
+          return false;
+        }
+        clipboardList.unshift(text);
+        if (clipboardList.length > MAX_CLIPBOARD_ITEMS) {
+          clipboardList = clipboardList.slice(0, MAX_CLIPBOARD_ITEMS);
+        }
+        saveClipboard();
+        renderClipboard();
+        clipboardListEl.scrollTop = 0;
+        return true;
+      }
+
+      function switchTab(tabName) {
+        activeTab = tabName;
+        btnTabClipboard.classList.toggle('active', tabName === 'clipboard');
+        btnTabTemplate.classList.toggle('active', tabName === 'template');
+        btnTabHistory.classList.toggle('active', tabName === 'history');
+
+        panelClipboard.classList.toggle('active', tabName === 'clipboard');
+        panelTemplate.classList.toggle('active', tabName === 'template');
+        panelHistory.classList.toggle('active', tabName === 'history');
+      }
+
+      async function copyToClipboard(text) {
+        if (isNative && window.AndroidBridge.copyToClipboard) {
+          return window.AndroidBridge.copyToClipboard(text);
+        }
+        if (navigator.clipboard && window.isSecureContext) {
+          try {
+            await navigator.clipboard.writeText(text);
+            return true;
+          } catch (err) {
+            // フォールバックへ
+          }
+        }
+        const tempArea = document.createElement('textarea');
+        tempArea.dataset.texsafeInternal = '1';
+        tempArea.value = text;
+        tempArea.style.position = 'fixed';
+        tempArea.style.left = '-9999px';
+        tempArea.style.top = '0';
+        document.body.appendChild(tempArea);
+        tempArea.focus();
+        tempArea.select();
+        let success = false;
+        try {
+          success = document.execCommand('copy');
+        } catch (err) {
+          success = false;
+        }
+        document.body.removeChild(tempArea);
+        return success;
+      }
+
+      function closeApp() {
+        if (isNative) {
+          window.AndroidBridge.closeApp();
+          return;
+        }
+        appWindow.style.display = 'none';
+        closedScreen.classList.add('active');
+      }
+
+      function openApp() {
+        closedScreen.classList.remove('active');
+        appWindow.style.display = 'flex';
+        loadState();
+        switchTab('history');
+        renderClipboard();
+        renderTemplates();
+        renderHistory();
+        clipboardListEl.scrollTop = 0;
+        templateListEl.scrollTop = 0;
+        historyListEl.scrollTop = 0;
+      }
+
+      // --- 「内→内」コピー／切り取り検知 ---
+      function handleInternalCopyOrCut(e) {
+        if (appWindow.style.display === 'none') return;
+
+        const target = e.target;
+        if (target && target.dataset && target.dataset.texsafeInternal === '1') return;
+
+        let selectedText = '';
+        const activeEl = document.activeElement;
+        const inputEl = (target && (target.tagName === 'TEXTAREA' || target.tagName === 'INPUT'))
+          ? target
+          : (activeEl && (activeEl.tagName === 'TEXTAREA' || activeEl.tagName === 'INPUT') ? activeEl : null);
+
+        if (inputEl) {
+          if (inputEl.classList.contains('sim-input')) return;
+          const start = inputEl.selectionStart ?? 0;
+          const end = inputEl.selectionEnd ?? 0;
+          if (end > start) {
+            selectedText = inputEl.value.slice(start, end);
+          }
+        } else if (window.getSelection) {
+          selectedText = window.getSelection().toString();
+        }
+
+        if (!isEmpty(selectedText)) {
+          const added = addToClipboardHistory(selectedText, { isExternal: false });
+          if (added) {
+            showToast('Ｃ履歴に記録しました');
+          }
+        }
+      }
+
+      document.addEventListener('copy', handleInternalCopyOrCut);
+      document.addEventListener('cut', handleInternalCopyOrCut);
+
+      // --- ネイティブ連携用ブリッジ関数 ---
+      function handleDeviceReboot() {
+        const draft = safeGetStorage(KEY_DRAFT) || '';
+        if (!isEmpty(draft)) {
+          addToHistory(draft);
+          safeSetStorage(KEY_DRAFT, '');
+        }
+        openApp();
+      }
+      window.texSafeHandleDeviceReboot = handleDeviceReboot;
+
+      function receiveSharedText(sharedText) {
+        if (typeof sharedText !== 'string' || isEmpty(sharedText)) return;
+
+        const currentDraft = (appWindow.style.display !== 'none')
+          ? memoInput.value
+          : (safeGetStorage(KEY_DRAFT) || '');
+        if (!isEmpty(currentDraft)) {
+          addToHistory(currentDraft);
+        }
+
+        safeSetStorage(KEY_DRAFT, sharedText);
+        openApp();
+        showToast('共有テキストを受信しました');
+      }
+      window.texSafeReceiveSharedText = receiveSharedText;
+
+      function receiveExternalClipboard(clipText) {
+        if (typeof clipText !== 'string' || isEmpty(clipText)) return false;
+        clipboardList = parseList(KEY_CLIPBOARD);
+        return addToClipboardHistory(clipText, { isExternal: true });
+      }
+      window.texSafeReceiveClipboard = receiveExternalClipboard;
+
+      function onBackPressed() {
+        if (deleteModal.classList.contains('active')) {
+          closeDeleteModal();
+          return;
+        }
+        if (tplMenuModal.classList.contains('active')) {
+          closeTemplateMenu();
+          return;
+        }
+        closeApp();
+      }
+      window.texSafeOnBackPressed = onBackPressed;
+
+      // --- 共通リストアイテム生成 ---
+      function createListItem(text, onTap, onLongPress) {
+        const itemEl = document.createElement('div');
+        itemEl.className = 'list-item';
+
+        const textEl = document.createElement('div');
+        textEl.className = 'list-item-text';
+        textEl.textContent = text;
+        itemEl.appendChild(textEl);
+
+        let pressTimer = null;
+        let isLongPress = false;
+        let startX = 0;
+        let startY = 0;
+
+        itemEl.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          isLongPress = false;
+          startX = e.clientX;
+          startY = e.clientY;
+          itemEl.classList.add('pressing');
+
+          pressTimer = setTimeout(() => {
+            isLongPress = true;
+            itemEl.classList.remove('pressing');
+            if (navigator.vibrate) navigator.vibrate(30);
+            onLongPress();
+          }, 600);
+        });
+
+        itemEl.addEventListener('pointermove', (e) => {
+          if (!pressTimer) return;
+          if (Math.abs(e.clientX - startX) > 10 || Math.abs(e.clientY - startY) > 10) {
+            clearTimeout(pressTimer);
+            pressTimer = null;
+            itemEl.classList.remove('pressing');
+          }
+        });
+
+        const cancelPress = () => {
+          if (pressTimer) {
+            clearTimeout(pressTimer);
+            pressTimer = null;
+          }
+          itemEl.classList.remove('pressing');
+        };
+
+        itemEl.addEventListener('pointerup', cancelPress);
+        itemEl.addEventListener('pointercancel', cancelPress);
+        itemEl.addEventListener('pointerleave', cancelPress);
+
+        itemEl.addEventListener('contextmenu', (e) => {
+          e.preventDefault();
+        });
+
+        itemEl.addEventListener('click', (e) => {
+          if (isLongPress) {
+            e.preventDefault();
+            isLongPress = false;
+            return;
+          }
+          onTap();
+        });
+
+        return itemEl;
+      }
+
+      function insertTextAtLastPosition(insertText) {
+        const currentVal = memoInput.value;
+        const start = Math.min(Math.max(0, lastSelStart), currentVal.length);
+        const end = Math.min(Math.max(start, lastSelEnd), currentVal.length);
+
+        const nextVal = currentVal.slice(0, start) + insertText + currentVal.slice(end);
+        memoInput.value = nextVal;
+        saveDraft(nextVal);
+
+        const nextPos = start + insertText.length;
+        lastSelStart = nextPos;
+        lastSelEnd = nextPos;
+
+        if (navigator.vibrate) navigator.vibrate(15);
+      }
+
+      function renderClipboard() {
+        clipboardListEl.innerHTML = '';
+        if (clipboardList.length === 0) {
+          const emptyEl = document.createElement('div');
+          emptyEl.className = 'list-empty';
+          emptyEl.textContent = 'クリップボード履歴はありません';
+          clipboardListEl.appendChild(emptyEl);
+          return;
+        }
+
+        clipboardList.forEach((text, index) => {
+          const itemEl = createListItem(
+            text,
+            () => insertTextAtLastPosition(text),
+            () => openDeleteModal('clipboard', index)
+          );
+          clipboardListEl.appendChild(itemEl);
+        });
+      }
+
+      function renderTemplates() {
+        templateListEl.innerHTML = '';
+        if (templateList.length === 0) {
+          const emptyEl = document.createElement('div');
+          emptyEl.className = 'list-empty';
+          emptyEl.textContent = '定型文はありません';
+          templateListEl.appendChild(emptyEl);
+          return;
+        }
+
+        templateList.forEach((text, index) => {
+          const itemEl = createListItem(
+            text,
+            () => insertTextAtLastPosition(text),
+            () => openTemplateMenu(index)
+          );
+          templateListEl.appendChild(itemEl);
+        });
+      }
+
+      function registerTemplate() {
+        const text = templateInput.value;
+        if (isEmpty(text)) return;
+
+        if (templateList.length > 0 && templateList[0] === text) {
+          showToast('最上行と同じ内容です');
+          return;
+        }
+
+        templateList.unshift(text);
+        saveTemplates();
+        renderTemplates();
+        templateListEl.scrollTop = 0;
+
+        templateInput.value = '';
+        showToast('定型文を登録しました');
+      }
+
+      function renderHistory() {
+        historyListEl.innerHTML = '';
+        if (historyList.length === 0) {
+          const emptyEl = document.createElement('div');
+          emptyEl.className = 'list-empty';
+          emptyEl.textContent = '履歴はありません';
+          historyListEl.appendChild(emptyEl);
+          return;
+        }
+
+        historyList.forEach((text, index) => {
+          const itemEl = createListItem(
+            text,
+            () => selectHistoryItem(index),
+            () => openDeleteModal('history', index)
+          );
+          historyListEl.appendChild(itemEl);
+        });
+      }
+
+      function selectHistoryItem(index) {
+        const selectedText = historyList[index];
+        const currentDraft = memoInput.value;
+
+        if (!isEmpty(currentDraft)) {
+          addToHistory(currentDraft);
+        }
+
+        memoInput.value = selectedText;
+        saveDraft(selectedText);
+        setCursorToEnd();
+      }
+
+      function openTemplateMenu(index) {
+        activeTplMenuIndex = index;
+        const isFirst = index === 0;
+        const isLast = index === templateList.length - 1;
+
+        tplMoveTop.disabled = isFirst;
+        tplMoveUp.disabled = isFirst;
+        tplMoveDown.disabled = isLast;
+        tplMoveBottom.disabled = isLast;
+
+        tplMenuModal.classList.add('active');
+      }
+
+      function closeTemplateMenu() {
+        activeTplMenuIndex = null;
+        tplMenuModal.classList.remove('active');
+      }
+
+      tplMoveTop.addEventListener('click', () => {
+        if (activeTplMenuIndex === null || activeTplMenuIndex <= 0) return;
+        const [item] = templateList.splice(activeTplMenuIndex, 1);
+        templateList.unshift(item);
+        saveTemplates();
+        renderTemplates();
+        closeTemplateMenu();
+      });
+
+      tplMoveUp.addEventListener('click', () => {
+        const i = activeTplMenuIndex;
+        if (i === null || i <= 0) return;
+        [templateList[i - 1], templateList[i]] = [templateList[i], templateList[i - 1]];
+        saveTemplates();
+        renderTemplates();
+        closeTemplateMenu();
+      });
+
+      tplMoveDown.addEventListener('click', () => {
+        const i = activeTplMenuIndex;
+        if (i === null || i >= templateList.length - 1) return;
+        [templateList[i], templateList[i + 1]] = [templateList[i + 1], templateList[i]];
+        saveTemplates();
+        renderTemplates();
+        closeTemplateMenu();
+      });
+
+      tplMoveBottom.addEventListener('click', () => {
+        if (activeTplMenuIndex === null || activeTplMenuIndex >= templateList.length - 1) return;
+        const [item] = templateList.splice(activeTplMenuIndex, 1);
+        templateList.push(item);
+        saveTemplates();
+        renderTemplates();
+        closeTemplateMenu();
+      });
+
+      tplActionDelete.addEventListener('click', () => {
+        const idx = activeTplMenuIndex;
+        closeTemplateMenu();
+        if (idx !== null) {
+          openDeleteModal('template', idx);
+        }
+      });
+
+      tplMenuCancel.addEventListener('click', closeTemplateMenu);
+      tplMenuModal.addEventListener('click', (e) => {
+        if (e.target === tplMenuModal) closeTemplateMenu();
+      });
+
+      function openDeleteModal(type, index) {
+        pendingDelete = { type, index };
+        deleteModalMsg.textContent = type === 'template' ? '削除しますか？' : '消去しますか？';
+        deleteModal.classList.add('active');
+      }
+
+      function closeDeleteModal() {
+        pendingDelete = null;
+        deleteModal.classList.remove('active');
+      }
+
+      modalCancel.addEventListener('click', closeDeleteModal);
+      modalOk.addEventListener('click', () => {
+        if (pendingDelete !== null) {
+          if (pendingDelete.type === 'history') {
+            historyList.splice(pendingDelete.index, 1);
+            saveHistory();
+            renderHistory();
+          } else if (pendingDelete.type === 'template') {
+            templateList.splice(pendingDelete.index, 1);
+            saveTemplates();
+            renderTemplates();
+          } else if (pendingDelete.type === 'clipboard') {
+            clipboardList.splice(pendingDelete.index, 1);
+            saveClipboard();
+            renderClipboard();
+          }
+        }
+        closeDeleteModal();
+      });
+
+      memoInput.addEventListener('input', () => {
+        saveDraft(memoInput.value);
+        syncCursorPosition();
+      });
+
+      btnClose.addEventListener('click', () => {
+        closeApp();
+      });
+
+      btnClear.addEventListener('click', () => {
+        if (isEmpty(memoInput.value)) return;
+        memoInput.value = '';
+        saveDraft('');
+        setCursorToEnd();
+      });
+
+      btnTabClipboard.addEventListener('click', () => {
+        switchTab('clipboard');
+      });
+
+      btnTabTemplate.addEventListener('click', () => {
+        switchTab('template');
+      });
+
+      btnTabHistory.addEventListener('click', () => {
+        switchTab('history');
+      });
+
+      btnOk.addEventListener('click', async () => {
+        const text = memoInput.value;
+        if (isEmpty(text)) return;
+
+        safeSetStorage(KEY_LAST_OWN_COPY, text);
+        addToHistory(text);
+        memoInput.value = '';
+        saveDraft('');
+        setCursorToEnd();
+
+        const copied = await copyToClipboard(text);
+        if (!copied) {
+          showToast('コピーに失敗しました（履歴には保存済）');
+        } else if (!isNative) {
+          showToast('コピーしました');
+        }
+        closeApp();
+      });
+
+      btnTplRegister.addEventListener('click', registerTemplate);
+
+      btnReopen.addEventListener('click', openApp);
+
+      btnSimulateReboot.addEventListener('click', handleDeviceReboot);
+
+      btnSimulateClip.addEventListener('click', () => {
+        const clipText = clipTestInput.value;
+        if (isEmpty(clipText)) {
+          showToast('コピーテキストが空です');
+          return;
+        }
+        safeSetStorage(KEY_LAST_OWN_COPY, '');
+        const added = receiveExternalClipboard(clipText);
+        openApp();
+        switchTab('clipboard');
+        showToast(added ? 'Ｃ履歴に記録しました' : '最上部と同じ内容です');
+      });
+
+      btnSimulateShare.addEventListener('click', () => {
+        const sharedText = shareTestInput.value;
+        if (isEmpty(sharedText)) {
+          showToast('共有テキストが空です');
+          return;
+        }
+        receiveSharedText(sharedText);
+      });
+
+      initTheme();
+      loadState();
+      switchTab('history');
+      renderClipboard();
+      renderTemplates();
+      renderHistory();
+    })();
+  </script>
+</body>
+</html>
