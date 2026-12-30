@@ -3,8 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>TexSafe v2.3</title>
+  <title>TexSafe v2.4</title>
   <style>
+    :root {
+      --memo-font-size: 16px;
+      --list-clamp: 3;
+    }
+
     /* 共通ベース（ライト系） */
     :root,
     :root[data-theme="light-black"],
@@ -24,13 +29,11 @@
       --btn-clear-bg: #ffebee;
       --btn-clear-fg: #c62828;
 
-      /* Ｃ履歴：ティール系 */
       --btn-clip-bg: #e0f2f1;
       --btn-clip-fg: #00695c;
       --clip-list-bg: #f2faf9;
       --clip-list-border: #d9ecea;
 
-      /* 定型・履歴：ブルー系 */
       --btn-tab-bg: #e3f2fd;
       --btn-tab-fg: #1565c0;
       --btn-ok-bg: #1976d2;
@@ -43,22 +46,23 @@
 
       --modal-bg: #ffffff;
       --modal-text: #333333;
+      --modal-subtext: #666666;
       --modal-border: #eeeeee;
       --modal-cancel-fg: #666666;
       --modal-ok-fg: #d32f2f;
       --modal-disabled-fg: #bbbbbb;
       --modal-active-bg: #f0f0f0;
+      --seg-bg: #eef0f3;
+      --seg-active-bg: #ffffff;
 
       --toast-bg: rgba(30, 30, 30, 0.88);
       --toast-fg: #ffffff;
     }
 
-    /* 1. ライト：黒文字 ＆ 黒枠 */
     :root[data-theme="light-black"] {
       --accent-color: #222222;
     }
 
-    /* 2. ライト：濃い青文字 ＆ 濃い青枠 */
     :root[data-theme="light-blue"] {
       --accent-color: #0b3d91;
     }
@@ -81,13 +85,11 @@
       --btn-clear-bg: #4a2326;
       --btn-clear-fg: #ef9a9a;
 
-      /* Ｃ履歴：ティール系 */
       --btn-clip-bg: #163834;
       --btn-clip-fg: #80cbc4;
       --clip-list-bg: #172322;
       --clip-list-border: #253836;
 
-      /* 定型・履歴：ブルー系 */
       --btn-tab-bg: #1e3a5f;
       --btn-tab-fg: #90caf9;
       --btn-ok-bg: #2176d2;
@@ -98,24 +100,25 @@
       --list-empty: #777777;
       --list-pressing: #2c3748;
 
-      --modal-bg: #2a2a2d;
+      --modal-bg: #262629;
       --modal-text: #e6e6e6;
-      --modal-border: #3d3d42;
+      --modal-subtext: #9a9aa0;
+      --modal-border: #38383e;
       --modal-cancel-fg: #aaaaaa;
       --modal-ok-fg: #ef5350;
       --modal-disabled-fg: #55555a;
       --modal-active-bg: #36363a;
+      --seg-bg: #1a1a1d;
+      --seg-active-bg: #36363b;
 
       --toast-bg: rgba(235, 235, 235, 0.92);
       --toast-fg: #1e1e1e;
     }
 
-    /* 3. ダーク：白文字 ＆ 白枠 */
     :root[data-theme="dark-white"] {
       --accent-color: #eeeeee;
     }
 
-    /* 4. ダーク：明るめ緑文字 ＆ 明るめ緑枠 */
     :root[data-theme="dark-green"] {
       --accent-color: #4ade80;
     }
@@ -138,7 +141,6 @@
     .screen-root {
       width: 100%;
       height: 100%;
-      height: 100dvh;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -171,12 +173,20 @@
       border: 1px solid var(--input-border);
       border-radius: 8px;
       padding: 10px;
-      font-size: 16px;
+      font-size: var(--memo-font-size);
       line-height: 1.5;
       resize: none;
       outline: none;
       background-color: var(--input-bg);
       color: var(--accent-color);
+      white-space: pre-wrap;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    #memo-input.no-wrap {
+      white-space: pre;
+      overflow-x: auto;
     }
 
     #memo-input::placeholder {
@@ -253,6 +263,20 @@
       background-color: var(--list-bg);
     }
 
+    /* B案：本文入力によるキーボード出現時は、一覧を1行分(58px)に縮めて本文優先 */
+    .app-window.kb-compact .bottom-area {
+      flex: none;
+      height: 58px;
+    }
+
+    .app-window.kb-compact .template-header {
+      display: none;
+    }
+
+    .app-window.kb-compact .list-item {
+      padding: 9px 14px;
+    }
+
     .panel {
       display: none;
       flex: 1;
@@ -300,7 +324,7 @@
 
     .list-item-text {
       display: -webkit-box;
-      -webkit-line-clamp: 3;
+      -webkit-line-clamp: var(--list-clamp);
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
@@ -367,7 +391,7 @@
       transform: scale(0.97);
     }
 
-    /* HTMLテスト用待機画面（ブラウザ単体テスト時のみ使用） */
+    /* HTMLテスト用待機画面（ブラウザ単体テスト時のみ） */
     .closed-screen {
       display: none;
       flex-direction: column;
@@ -463,6 +487,7 @@
       font-size: 13px;
     }
 
+    /* 汎用モーダル */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -561,6 +586,245 @@
     .menu-item.cancel {
       color: var(--modal-cancel-fg);
       font-size: 14px;
+    }
+
+    /* 設定メニュー（小窓：可能な限り最下部寄せ） */
+    .settings-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.35);
+      justify-content: center;
+      align-items: flex-end;
+      padding: 8px;
+      z-index: 120;
+    }
+
+    .settings-backdrop.active {
+      display: flex;
+    }
+
+    .settings-sheet {
+      width: 100%;
+      max-width: 460px;
+      max-height: 58%;
+      background-color: var(--modal-bg);
+      border: 2px solid var(--accent-color);
+      border-radius: 14px;
+      box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.4);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .settings-header {
+      flex: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background-color: var(--toolbar-bg);
+      border-bottom: 1px solid var(--modal-border);
+    }
+
+    .settings-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      background-color: #141517;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1px solid #333;
+    }
+
+    .brand-icon svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .brand-text {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+    }
+
+    .brand-name {
+      font-size: 16px;
+      font-weight: bold;
+      color: var(--modal-text);
+    }
+
+    .brand-ver {
+      font-size: 12px;
+      color: var(--modal-subtext);
+      font-weight: 600;
+    }
+
+    .settings-close-btn {
+      width: 34px;
+      height: 34px;
+      border: none;
+      border-radius: 8px;
+      background-color: transparent;
+      color: var(--modal-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .settings-close-btn:active {
+      background-color: var(--modal-active-bg);
+    }
+
+    .settings-close-btn svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+    }
+
+    .settings-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 4px 14px 12px;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--modal-border);
+    }
+
+    .setting-row:last-child {
+      border-bottom: none;
+    }
+
+    .setting-row.col {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    .setting-label {
+      font-size: 14px;
+      color: var(--modal-text);
+      font-weight: 500;
+    }
+
+    /* トグルスイッチ風セグメント / ステップボタン */
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-btn {
+      width: 34px;
+      height: 32px;
+      border: 1px solid var(--input-border);
+      border-radius: 7px;
+      background-color: var(--seg-bg);
+      color: var(--modal-text);
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .step-btn:active {
+      background-color: var(--modal-active-bg);
+    }
+
+    .step-val {
+      min-width: 46px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: bold;
+      color: var(--modal-text);
+    }
+
+    .seg-group {
+      display: flex;
+      background-color: var(--seg-bg);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .seg-btn {
+      border: none;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: bold;
+      background-color: transparent;
+      color: var(--modal-subtext);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .seg-btn.active {
+      background-color: var(--seg-active-bg);
+      color: var(--modal-text);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+    }
+
+    .theme-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .theme-chip {
+      flex: 1;
+      min-width: 72px;
+      padding: 7px 6px;
+      border-radius: 7px;
+      border: 2px solid transparent;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .theme-chip.t-lb { background: #ffffff; color: #222222; border-color: #cccccc; }
+    .theme-chip.t-lu { background: #ffffff; color: #0b3d91; border-color: #cccccc; }
+    .theme-chip.t-dw { background: #1e1e1e; color: #eeeeee; border-color: #555555; }
+    .theme-chip.t-dg { background: #1e1e1e; color: #4ade80; border-color: #555555; }
+    .theme-chip.active {
+      border-color: var(--accent-color);
+      box-shadow: 0 0 0 1px var(--accent-color);
+    }
+
+    .theme-auto-btn {
+      width: 100%;
+      padding: 7px;
+      border-radius: 7px;
+      border: 1px solid var(--input-border);
+      background-color: var(--seg-bg);
+      color: var(--modal-text);
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .theme-auto-btn.active {
+      border-color: var(--accent-color);
+      background-color: var(--seg-active-bg);
     }
 
     .toast {
@@ -675,13 +939,111 @@
 
         <div class="sim-box">
           <div class="sim-label">外部アプリからの「共有」疑似受信テスト：</div>
-          <textarea class="sim-input" id="share-test-input" placeholder="共有するテキストを入力...">他アプリから共有されたテキストです。</textarea>
+          <textarea class="sim-input" id="share-test-input" placeholder="共有するテキストを入力...">他アプリから共有されたテキストです。
+https://example.com/article</textarea>
           <button type="button" class="test-btn test-btn-share" id="btn-simulate-share">共有受信をシミュレートして開く</button>
         </div>
       </div>
     </div>
   </div>
 
+  <!-- 設定メニュー小窓（最下部寄せ） -->
+  <div class="settings-backdrop" id="settings-modal">
+    <div class="settings-sheet">
+      <div class="settings-header">
+        <div class="settings-brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M12 3L5 6V11.5C5 16.2 8 20.1 12 21.5C16 20.1 19 16.2 19 11.5V6L12 3Z" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M14.5 8.5L10 13L9 15L11 14L15.5 9.5L14.5 8.5Z" fill="#FFFFFF"/>
+              <path d="M8.5 16.8H15.5" stroke="#22C55E" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">TexSafe</span>
+            <span class="brand-ver" id="settings-version">v2.4</span>
+          </div>
+        </div>
+        <button type="button" class="settings-close-btn" id="settings-close" aria-label="設定を閉じる">
+          <svg viewBox="0 0 24 24">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="settings-body">
+        <!-- 1. 共有時のURLカット -->
+        <div class="setting-row">
+          <span class="setting-label">共有時の末尾URLカット</span>
+          <div class="seg-group">
+            <button type="button" class="seg-btn" id="set-urlcut-off">OFF</button>
+            <button type="button" class="seg-btn" id="set-urlcut-on">ON</button>
+          </div>
+        </div>
+
+        <!-- 2. 本文フォントサイズ -->
+        <div class="setting-row">
+          <span class="setting-label">本文サイズ</span>
+          <div class="stepper">
+            <button type="button" class="step-btn" id="set-font-minus">－</button>
+            <span class="step-val" id="set-font-val">16px</span>
+            <button type="button" class="step-btn" id="set-font-plus">＋</button>
+          </div>
+        </div>
+
+        <!-- 3. 本文の自動折り返し -->
+        <div class="setting-row">
+          <span class="setting-label">自動折り返し</span>
+          <div class="seg-group">
+            <button type="button" class="seg-btn" id="set-wrap-on">ON</button>
+            <button type="button" class="seg-btn" id="set-wrap-off">OFF</button>
+          </div>
+        </div>
+
+        <!-- 4. 一覧の省略行数 -->
+        <div class="setting-row">
+          <span class="setting-label">一覧の表示行数</span>
+          <div class="seg-group">
+            <button type="button" class="seg-btn" id="set-clamp-1">1行</button>
+            <button type="button" class="seg-btn" id="set-clamp-3">3行</button>
+          </div>
+        </div>
+
+        <!-- 5. バイブレーション -->
+        <div class="setting-row">
+          <span class="setting-label">操作時の振動</span>
+          <div class="seg-group">
+            <button type="button" class="seg-btn" id="set-vib-on">ON</button>
+            <button type="button" class="seg-btn" id="set-vib-off">OFF</button>
+          </div>
+        </div>
+
+        <!-- 6. 起動時の初期タブ -->
+        <div class="setting-row">
+          <span class="setting-label">起動時のタブ</span>
+          <div class="seg-group">
+            <button type="button" class="seg-btn" id="set-tab-clip">Ｃ履歴</button>
+            <button type="button" class="seg-btn" id="set-tab-tpl">定型</button>
+            <button type="button" class="seg-btn" id="set-tab-hist">履歴</button>
+          </div>
+        </div>
+
+        <!-- 7. 配色テーマ＋システム連動戻し -->
+        <div class="setting-row col">
+          <span class="setting-label">配色テーマ</span>
+          <div class="theme-grid">
+            <button type="button" class="theme-chip t-lb" data-theme-pick="light-black">ライト黒</button>
+            <button type="button" class="theme-chip t-lu" data-theme-pick="light-blue">ライト青</button>
+            <button type="button" class="theme-chip t-dw" data-theme-pick="dark-white">ダーク白</button>
+            <button type="button" class="theme-chip t-dg" data-theme-pick="dark-green">ダーク緑</button>
+          </div>
+          <button type="button" class="theme-auto-btn" id="set-theme-auto">システム設定に合わせる（自動連動）</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 定型文長押しメニュー -->
   <div class="modal-backdrop" id="tpl-menu-modal">
     <div class="menu-box">
       <button type="button" class="menu-item" id="tpl-move-top">一番上へ</button>
@@ -693,6 +1055,7 @@
     </div>
   </div>
 
+  <!-- 削除確認アラートモーダル -->
   <div class="modal-backdrop" id="delete-modal">
     <div class="modal-box">
       <div class="modal-message" id="delete-modal-msg">消去しますか？</div>
@@ -715,8 +1078,18 @@
       const KEY_CLIPBOARD     = 'texsafe_clipboard_v2';
       const KEY_THEME         = 'texsafe_theme_v1';
       const KEY_LAST_OWN_COPY = 'texsafe_last_own_copy_v2';
+      const KEY_SETTINGS      = 'texsafe_settings_v2';
 
       const MAX_CLIPBOARD_ITEMS = 100;
+
+      const DEFAULT_SETTINGS = {
+        shareUrlCut: false,
+        fontSize: 16,
+        wordWrap: true,
+        listClamp: 3,
+        vibrate: true,
+        defaultTab: 'history'
+      };
 
       const THEMES = ['light-black', 'light-blue', 'dark-white', 'dark-green'];
       const THEME_LABELS = {
@@ -755,6 +1128,27 @@
       const shareTestInput = document.getElementById('share-test-input');
       const btnSimulateShare = document.getElementById('btn-simulate-share');
 
+      // 設定モーダル関連
+      const settingsModal = document.getElementById('settings-modal');
+      const settingsVersion = document.getElementById('settings-version');
+      const settingsClose = document.getElementById('settings-close');
+      const setUrlCutOff = document.getElementById('set-urlcut-off');
+      const setUrlCutOn = document.getElementById('set-urlcut-on');
+      const setFontMinus = document.getElementById('set-font-minus');
+      const setFontVal = document.getElementById('set-font-val');
+      const setFontPlus = document.getElementById('set-font-plus');
+      const setWrapOn = document.getElementById('set-wrap-on');
+      const setWrapOff = document.getElementById('set-wrap-off');
+      const setClamp1 = document.getElementById('set-clamp-1');
+      const setClamp3 = document.getElementById('set-clamp-3');
+      const setVibOn = document.getElementById('set-vib-on');
+      const setVibOff = document.getElementById('set-vib-off');
+      const setTabClip = document.getElementById('set-tab-clip');
+      const setTabTpl = document.getElementById('set-tab-tpl');
+      const setTabHist = document.getElementById('set-tab-hist');
+      const themeChipBtns = document.querySelectorAll('[data-theme-pick]');
+      const setThemeAuto = document.getElementById('set-theme-auto');
+
       const tplMenuModal = document.getElementById('tpl-menu-modal');
       const tplMoveTop = document.getElementById('tpl-move-top');
       const tplMoveUp = document.getElementById('tpl-move-up');
@@ -769,6 +1163,7 @@
       const modalOk = document.getElementById('modal-ok');
       const toastEl = document.getElementById('toast');
 
+      let settings = { ...DEFAULT_SETTINGS };
       let historyList = [];
       let templateList = [];
       let clipboardList = [];
@@ -779,6 +1174,31 @@
 
       let lastSelStart = 0;
       let lastSelEnd = 0;
+
+      // B案用：キーボード出現検出
+      let baseWindowHeight = window.innerHeight;
+      let lastWindowWidth = window.innerWidth;
+
+      function updateKeyboardLayout() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        if (w !== lastWindowWidth) {
+          lastWindowWidth = w;
+          baseWindowHeight = h;
+        } else if (h > baseWindowHeight) {
+          baseWindowHeight = h;
+        }
+
+        const isShrunk = baseWindowHeight > 0 && h < baseWindowHeight * 0.78;
+        const isMemoFocused = document.activeElement === memoInput;
+        appWindow.classList.toggle('kb-compact', isShrunk && isMemoFocused);
+      }
+
+      window.addEventListener('resize', updateKeyboardLayout);
+      memoInput.addEventListener('focus', updateKeyboardLayout);
+      memoInput.addEventListener('blur', () => {
+        setTimeout(updateKeyboardLayout, 80);
+      });
 
       function safeGetStorage(key) {
         try {
@@ -798,6 +1218,97 @@
         }
       }
 
+      function safeRemoveStorage(key) {
+        try {
+          localStorage.removeItem(key);
+        } catch (e) {}
+      }
+
+      function triggerVibrate(ms) {
+        if (settings.vibrate && navigator.vibrate) {
+          navigator.vibrate(ms);
+        }
+      }
+
+      // --- 設定の読み込み・適用・UI反映 ---
+      function loadSettings() {
+        try {
+          const raw = safeGetStorage(KEY_SETTINGS);
+          if (raw) {
+            settings = { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+          }
+        } catch (e) {
+          settings = { ...DEFAULT_SETTINGS };
+        }
+        applySettingsToUI();
+      }
+
+      function saveSettings() {
+        safeSetStorage(KEY_SETTINGS, JSON.stringify(settings));
+      }
+
+      function applySettingsToUI() {
+        // 本文フォントサイズ
+        const fs = Math.min(30, Math.max(11, Number(settings.fontSize) || 16));
+        settings.fontSize = fs;
+        document.documentElement.style.setProperty('--memo-font-size', fs + 'px');
+        setFontVal.textContent = fs + 'px';
+
+        // 本文自動折り返し
+        memoInput.classList.toggle('no-wrap', !settings.wordWrap);
+        memoInput.setAttribute('wrap', settings.wordWrap ? 'soft' : 'off');
+        setWrapOn.classList.toggle('active', settings.wordWrap);
+        setWrapOff.classList.toggle('active', !settings.wordWrap);
+
+        // 一覧表示行数
+        const clamp = settings.listClamp === 1 ? 1 : 3;
+        settings.listClamp = clamp;
+        document.documentElement.style.setProperty('--list-clamp', String(clamp));
+        setClamp1.classList.toggle('active', clamp === 1);
+        setClamp3.classList.toggle('active', clamp === 3);
+
+        // 共有時URLカット
+        setUrlCutOn.classList.toggle('active', Boolean(settings.shareUrlCut));
+        setUrlCutOff.classList.toggle('active', !settings.shareUrlCut);
+
+        // 振動
+        setVibOn.classList.toggle('active', Boolean(settings.vibrate));
+        setVibOff.classList.toggle('active', !settings.vibrate);
+
+        // 起動時の初期タブ
+        setTabClip.classList.toggle('active', settings.defaultTab === 'clipboard');
+        setTabTpl.classList.toggle('active', settings.defaultTab === 'template');
+        setTabHist.classList.toggle('active', settings.defaultTab === 'history');
+
+        // 配色テーマ表示同期
+        syncThemeButtonsInSettings();
+      }
+
+      function syncThemeButtonsInSettings() {
+        const savedTheme = safeGetStorage(KEY_THEME);
+        const currentTheme = document.documentElement.getAttribute('data-theme');
+        const isAuto = !savedTheme;
+
+        setThemeAuto.classList.toggle('active', isAuto);
+        themeChipBtns.forEach((btn) => {
+          btn.classList.toggle('active', !isAuto && btn.dataset.themePick === currentTheme);
+        });
+      }
+
+      function openSettingsModal() {
+        const ver = (isNative && window.AndroidBridge.getAppVersion)
+          ? window.AndroidBridge.getAppVersion()
+          : '2.4';
+        settingsVersion.textContent = 'v' + ver;
+        applySettingsToUI();
+        settingsModal.classList.add('active');
+      }
+
+      function closeSettingsModal() {
+        settingsModal.classList.remove('active');
+      }
+
+      // --- 本文カーソル位置の追跡 ---
       function syncCursorPosition() {
         if (document.activeElement === memoInput) {
           lastSelStart = memoInput.selectionStart ?? memoInput.value.length;
@@ -816,6 +1327,7 @@
         memoInput.addEventListener(evt, syncCursorPosition);
       });
 
+      // --- テーマ管理 ---
       const colorSchemeMedia = window.matchMedia
         ? window.matchMedia('(prefers-color-scheme: dark)')
         : null;
@@ -823,6 +1335,7 @@
       function applyTheme(theme) {
         document.documentElement.setAttribute('data-theme', theme);
         void appWindow.offsetHeight;
+        syncThemeButtonsInSettings();
       }
 
       function initTheme() {
@@ -844,9 +1357,9 @@
         const nextIndex = (currentIndex + 1) % THEMES.length;
         const nextTheme = THEMES[nextIndex];
 
-        applyTheme(nextTheme);
         safeSetStorage(KEY_THEME, nextTheme);
-        if (navigator.vibrate) navigator.vibrate(20);
+        applyTheme(nextTheme);
+        triggerVibrate(20);
         showToast(THEME_LABELS[nextTheme]);
       }
 
@@ -863,6 +1376,7 @@
         }
       }
 
+      // --- 帯状エリアのスワイプ検知（横＝配色変更、下＝設定小窓） ---
       let swStartX = 0;
       let swStartY = 0;
       let isSwiping = false;
@@ -875,15 +1389,23 @@
         isSwiping = true;
       });
 
-      toolbar.addEventListener('pointermove', (e) => {
+      window.addEventListener('pointermove', (e) => {
         if (!isSwiping) return;
         const dx = e.clientX - swStartX;
         const dy = e.clientY - swStartY;
 
+        // 横スワイプ（45px以上）→ 配色ローテーション
         if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(dy) * 1.5) {
           isSwiping = false;
           suppressClickUntil = Date.now() + 400;
           rotateThemeByUser();
+        }
+        // 下スワイプ（35px以上）→ 設定メニュー（小窓）を開く
+        else if (dy >= 35 && dy > Math.abs(dx) * 1.5) {
+          isSwiping = false;
+          suppressClickUntil = Date.now() + 400;
+          triggerVibrate(20);
+          openSettingsModal();
         }
       });
 
@@ -998,9 +1520,7 @@
           try {
             await navigator.clipboard.writeText(text);
             return true;
-          } catch (err) {
-            // フォールバックへ
-          }
+          } catch (err) {}
         }
         const tempArea = document.createElement('textarea');
         tempArea.dataset.texsafeInternal = '1';
@@ -1034,13 +1554,27 @@
         closedScreen.classList.remove('active');
         appWindow.style.display = 'flex';
         loadState();
-        switchTab('history');
+        const defTab = ['clipboard', 'template', 'history'].includes(settings.defaultTab)
+          ? settings.defaultTab
+          : 'history';
+        switchTab(defTab);
         renderClipboard();
         renderTemplates();
         renderHistory();
         clipboardListEl.scrollTop = 0;
         templateListEl.scrollTop = 0;
         historyListEl.scrollTop = 0;
+        updateKeyboardLayout();
+      }
+
+      // --- 共有受信時の末尾URLカット ---
+      function stripTrailingSharedUrl(rawText) {
+        const trimmed = rawText.trimEnd();
+        const match = trimmed.match(/^(.*?)(\r?\n)+\s*https?:\/\/\S+$/s);
+        if (match && !isEmpty(match[1])) {
+          return match[1].trimEnd();
+        }
+        return rawText;
       }
 
       // --- 「内→内」コピー／切り取り検知 ---
@@ -1092,6 +1626,10 @@
       function receiveSharedText(sharedText) {
         if (typeof sharedText !== 'string' || isEmpty(sharedText)) return;
 
+        const finalText = settings.shareUrlCut
+          ? stripTrailingSharedUrl(sharedText)
+          : sharedText;
+
         const currentDraft = (appWindow.style.display !== 'none')
           ? memoInput.value
           : (safeGetStorage(KEY_DRAFT) || '');
@@ -1099,7 +1637,7 @@
           addToHistory(currentDraft);
         }
 
-        safeSetStorage(KEY_DRAFT, sharedText);
+        safeSetStorage(KEY_DRAFT, finalText);
         openApp();
         showToast('共有テキストを受信しました');
       }
@@ -1119,6 +1657,10 @@
         }
         if (tplMenuModal.classList.contains('active')) {
           closeTemplateMenu();
+          return;
+        }
+        if (settingsModal.classList.contains('active')) {
+          closeSettingsModal();
           return;
         }
         closeApp();
@@ -1150,7 +1692,7 @@
           pressTimer = setTimeout(() => {
             isLongPress = true;
             itemEl.classList.remove('pressing');
-            if (navigator.vibrate) navigator.vibrate(30);
+            triggerVibrate(30);
             onLongPress();
           }, 600);
         });
@@ -1205,7 +1747,7 @@
         lastSelStart = nextPos;
         lastSelEnd = nextPos;
 
-        if (navigator.vibrate) navigator.vibrate(15);
+        triggerVibrate(15);
       }
 
       function renderClipboard() {
@@ -1299,6 +1841,108 @@
         setCursorToEnd();
       }
 
+      // --- 設定モーダルイベント ---
+      settingsClose.addEventListener('click', closeSettingsModal);
+      settingsModal.addEventListener('click', (e) => {
+        if (e.target === settingsModal) closeSettingsModal();
+      });
+
+      setUrlCutOff.addEventListener('click', () => {
+        settings.shareUrlCut = false;
+        saveSettings();
+        applySettingsToUI();
+      });
+      setUrlCutOn.addEventListener('click', () => {
+        settings.shareUrlCut = true;
+        saveSettings();
+        applySettingsToUI();
+      });
+
+      setFontMinus.addEventListener('click', () => {
+        if (settings.fontSize > 11) {
+          settings.fontSize -= 1;
+          saveSettings();
+          applySettingsToUI();
+        }
+      });
+      setFontPlus.addEventListener('click', () => {
+        if (settings.fontSize < 30) {
+          settings.fontSize += 1;
+          saveSettings();
+          applySettingsToUI();
+        }
+      });
+
+      setWrapOn.addEventListener('click', () => {
+        settings.wordWrap = true;
+        saveSettings();
+        applySettingsToUI();
+      });
+      setWrapOff.addEventListener('click', () => {
+        settings.wordWrap = false;
+        saveSettings();
+        applySettingsToUI();
+      });
+
+      setClamp1.addEventListener('click', () => {
+        settings.listClamp = 1;
+        saveSettings();
+        applySettingsToUI();
+      });
+      setClamp3.addEventListener('click', () => {
+        settings.listClamp = 3;
+        saveSettings();
+        applySettingsToUI();
+      });
+
+      setVibOn.addEventListener('click', () => {
+        settings.vibrate = true;
+        saveSettings();
+        applySettingsToUI();
+        triggerVibrate(15);
+      });
+      setVibOff.addEventListener('click', () => {
+        settings.vibrate = false;
+        saveSettings();
+        applySettingsToUI();
+      });
+
+      setTabClip.addEventListener('click', () => {
+        settings.defaultTab = 'clipboard';
+        saveSettings();
+        applySettingsToUI();
+      });
+      setTabTpl.addEventListener('click', () => {
+        settings.defaultTab = 'template';
+        saveSettings();
+        applySettingsToUI();
+      });
+      setTabHist.addEventListener('click', () => {
+        settings.defaultTab = 'history';
+        saveSettings();
+        applySettingsToUI();
+      });
+
+      themeChipBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const picked = btn.dataset.themePick;
+          if (THEMES.includes(picked)) {
+            safeSetStorage(KEY_THEME, picked);
+            applyTheme(picked);
+            triggerVibrate(15);
+          }
+        });
+      });
+
+      setThemeAuto.addEventListener('click', () => {
+        safeRemoveStorage(KEY_THEME);
+        const isSystemDark = colorSchemeMedia ? colorSchemeMedia.matches : false;
+        applyTheme(isSystemDark ? 'dark-white' : 'light-black');
+        triggerVibrate(15);
+        showToast('システム設定に合わせました');
+      });
+
+      // --- 定型文長押しメニュー ---
       function openTemplateMenu(index) {
         activeTplMenuIndex = index;
         const isFirst = index === 0;
@@ -1366,6 +2010,7 @@
         if (e.target === tplMenuModal) closeTemplateMenu();
       });
 
+      // --- 削除確認モーダル ---
       function openDeleteModal(type, index) {
         pendingDelete = { type, index };
         deleteModalMsg.textContent = type === 'template' ? '削除しますか？' : '消去しますか？';
@@ -1397,6 +2042,7 @@
         closeDeleteModal();
       });
 
+      // --- メインイベント ---
       memoInput.addEventListener('input', () => {
         saveDraft(memoInput.value);
         syncCursorPosition();
@@ -1472,12 +2118,18 @@
         receiveSharedText(sharedText);
       });
 
+      // 初期化
+      loadSettings();
       initTheme();
       loadState();
-      switchTab('history');
+      const initialTab = ['clipboard', 'template', 'history'].includes(settings.defaultTab)
+        ? settings.defaultTab
+        : 'history';
+      switchTab(initialTab);
       renderClipboard();
       renderTemplates();
       renderHistory();
+      updateKeyboardLayout();
     })();
   </script>
 </body>
