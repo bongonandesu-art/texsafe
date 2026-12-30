@@ -35,6 +35,9 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        // 全Androidバージョンでシステムバー・キーボード領域のインセット計算を統一
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+
         @Suppress("DEPRECATION")
         window.statusBarColor = Color.BLACK
         @Suppress("DEPRECATION")
@@ -200,6 +203,16 @@ class MainActivity : AppCompatActivity() {
                 true
             } catch (e: Exception) {
                 false
+            }
+        }
+
+        @JavascriptInterface
+        fun getAppVersion(): String {
+            return try {
+                val pInfo = packageManager.getPackageInfo(packageName, 0)
+                pInfo.versionName ?: "2.4"
+            } catch (e: Exception) {
+                "2.4"
             }
         }
     }
