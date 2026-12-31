@@ -1,6 +1,7 @@
 package com.texsafe.app
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.ActivityOptions
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -47,7 +48,6 @@ object ClipboardStore {
         val lastCaptured = prefs.getString(KEY_LAST_CAPTURED, "") ?: ""
         val arr = JSONArray(prefs.getString(KEY_QUEUE, "[]") ?: "[]")
 
-        // 同じ内容が連続した場合はキューに重複させない
         val tail = if (arr.length() > 0) arr.optString(arr.length() - 1, "") else ""
         if (text == lastCaptured && text == tail) {
             editor.apply()
@@ -137,6 +137,7 @@ object ClipboardStore {
         }
     }
 
+    @SuppressLint("MissingPermission")
     fun syncNotificationState(context: Context) {
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
         if (!isNotificationEnabled(context) || !hasNotificationPermission(context)) {
@@ -166,10 +167,16 @@ object ClipboardStore {
         }
 
         val optionsBundle = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            ActivityOptions.makeBasic()
-                .setPendingIntentBackgroundActivityStartMode(
-                    ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOW_ALWAYS
-                ).toBundle()
+            ActivityOptions.makeBasic().apply {
+                setPendingIntentBackgroundActivityStartMode(
+                    ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED
+                )
+                if (Build.VERSION.SDK_INT >= 35) {
+                    setPendingIntentCreatorBackgroundActivityStartMode(
+                        ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED
+                    )
+                }
+            }.toBundle()
         } else {
             null
         }
