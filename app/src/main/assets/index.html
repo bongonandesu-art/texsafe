@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>TexSafe v2.5</title>
+  <title>TexSafe v2.6</title>
   <style>
     :root {
       --memo-font-size: 16px;
@@ -704,12 +704,6 @@
       font-weight: 500;
     }
 
-    .setting-sub {
-      font-size: 11px;
-      color: var(--modal-subtext);
-      margin-top: 2px;
-    }
-
     .stepper {
       display: flex;
       align-items: center;
@@ -764,29 +758,6 @@
       background-color: var(--seg-active-bg);
       color: var(--modal-text);
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
-    }
-
-    .a11y-row-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .a11y-status-btn {
-      border: 1px solid var(--input-border);
-      border-radius: 6px;
-      padding: 4px 10px;
-      font-size: 11px;
-      font-weight: bold;
-      background-color: var(--seg-bg);
-      color: var(--modal-text);
-      cursor: pointer;
-    }
-
-    .a11y-status-btn.granted {
-      border-color: #22c55e;
-      color: #22c55e;
     }
 
     .theme-grid {
@@ -967,7 +938,7 @@ https://example.com/article</textarea>
           </div>
           <div class="brand-text">
             <span class="brand-name">TexSafe</span>
-            <span class="brand-ver" id="settings-version">v2.5</span>
+            <span class="brand-ver" id="settings-version">v2.6</span>
           </div>
         </div>
         <button type="button" class="settings-close-btn" id="settings-close" aria-label="設定を閉じる">
@@ -978,35 +949,6 @@ https://example.com/article</textarea>
       </div>
 
       <div class="settings-body">
-        <!-- 通知バー常駐保存ボタン（保険①） -->
-        <div class="setting-row">
-          <div>
-            <div class="setting-label">通知バーに保存ボタン常駐</div>
-            <div class="setting-sub">1タップでＣ履歴へ保存</div>
-          </div>
-          <div class="seg-group">
-            <button type="button" class="seg-btn" id="set-notif-off">OFF</button>
-            <button type="button" class="seg-btn" id="set-notif-on">ON</button>
-          </div>
-        </div>
-
-        <!-- Ｃ履歴の裏回収（実験：ユーザー補助） -->
-        <div class="setting-row col">
-          <div class="a11y-row-head">
-            <div>
-              <div class="setting-label">Ｃ履歴の裏回収（実験）</div>
-              <div class="setting-sub">TS copy直後の二重起動は自動抑止</div>
-            </div>
-            <button type="button" class="a11y-status-btn" id="set-a11y-btn">権限: 未確認</button>
-          </div>
-          <div class="seg-group">
-            <button type="button" class="seg-btn" id="set-bg-off" style="flex:1">OFF</button>
-            <button type="button" class="seg-btn" id="set-bg-copy" style="flex:1">コピー検知</button>
-            <button type="button" class="seg-btn" id="set-bg-both" style="flex:1">コピー+KB閉</button>
-          </div>
-        </div>
-
-        <!-- 共有時の末尾URLカット -->
         <div class="setting-row">
           <span class="setting-label">共有時の末尾URLカット</span>
           <div class="seg-group">
@@ -1015,7 +957,6 @@ https://example.com/article</textarea>
           </div>
         </div>
 
-        <!-- 本文フォントサイズ -->
         <div class="setting-row">
           <span class="setting-label">本文サイズ</span>
           <div class="stepper">
@@ -1025,7 +966,6 @@ https://example.com/article</textarea>
           </div>
         </div>
 
-        <!-- 本文の自動折り返し -->
         <div class="setting-row">
           <span class="setting-label">自動折り返し</span>
           <div class="seg-group">
@@ -1034,7 +974,6 @@ https://example.com/article</textarea>
           </div>
         </div>
 
-        <!-- 一覧の表示行数 -->
         <div class="setting-row">
           <span class="setting-label">一覧の表示行数</span>
           <div class="seg-group">
@@ -1043,7 +982,6 @@ https://example.com/article</textarea>
           </div>
         </div>
 
-        <!-- バイブレーション -->
         <div class="setting-row">
           <span class="setting-label">操作時の振動</span>
           <div class="seg-group">
@@ -1052,7 +990,6 @@ https://example.com/article</textarea>
           </div>
         </div>
 
-        <!-- 起動時の初期タブ -->
         <div class="setting-row">
           <span class="setting-label">起動時のタブ</span>
           <div class="seg-group">
@@ -1062,7 +999,6 @@ https://example.com/article</textarea>
           </div>
         </div>
 
-        <!-- 配色テーマ＋システム連動戻し -->
         <div class="setting-row col">
           <span class="setting-label">配色テーマ</span>
           <div class="theme-grid">
@@ -1162,17 +1098,9 @@ https://example.com/article</textarea>
       const shareTestInput = document.getElementById('share-test-input');
       const btnSimulateShare = document.getElementById('btn-simulate-share');
 
-      // 設定モーダル関連
       const settingsModal = document.getElementById('settings-modal');
       const settingsVersion = document.getElementById('settings-version');
       const settingsClose = document.getElementById('settings-close');
-
-      const setNotifOff = document.getElementById('set-notif-off');
-      const setNotifOn = document.getElementById('set-notif-on');
-      const setA11yBtn = document.getElementById('set-a11y-btn');
-      const setBgOff = document.getElementById('set-bg-off');
-      const setBgCopy = document.getElementById('set-bg-copy');
-      const setBgBoth = document.getElementById('set-bg-both');
 
       const setUrlCutOff = document.getElementById('set-urlcut-off');
       const setUrlCutOn = document.getElementById('set-urlcut-on');
@@ -1206,7 +1134,6 @@ https://example.com/article</textarea>
       const toastEl = document.getElementById('toast');
 
       let settings = { ...DEFAULT_SETTINGS };
-      let nativeStatus = { notifEnabled: false, notifGranted: false, bgMode: 'off', a11yGranted: false };
       let historyList = [];
       let templateList = [];
       let clipboardList = [];
@@ -1218,7 +1145,6 @@ https://example.com/article</textarea>
       let lastSelStart = 0;
       let lastSelEnd = 0;
 
-      // B案用：キーボード出現検出
       let baseWindowHeight = window.innerHeight;
       let lastWindowWidth = window.innerWidth;
 
@@ -1273,34 +1199,6 @@ https://example.com/article</textarea>
         }
       }
 
-      // --- ネイティブ状態同期 ---
-      function syncNativeStatus() {
-        if (isNative && window.AndroidBridge.getNativeStatus) {
-          try {
-            nativeStatus = JSON.parse(window.AndroidBridge.getNativeStatus());
-          } catch (e) {}
-        }
-        setNotifOn.classList.toggle('active', Boolean(nativeStatus.notifEnabled));
-        setNotifOff.classList.toggle('active', !nativeStatus.notifEnabled);
-
-        setBgOff.classList.toggle('active', nativeStatus.bgMode === 'off');
-        setBgCopy.classList.toggle('active', nativeStatus.bgMode === 'copy');
-        setBgBoth.classList.toggle('active', nativeStatus.bgMode === 'both');
-
-        if (!isNative) {
-          setA11yBtn.textContent = '権限: HTMLテスト';
-          setA11yBtn.classList.remove('granted');
-        } else if (nativeStatus.a11yGranted) {
-          setA11yBtn.textContent = '権限: 有効（設定）';
-          setA11yBtn.classList.add('granted');
-        } else {
-          setA11yBtn.textContent = '権限: OFF（設定へ）';
-          setA11yBtn.classList.remove('granted');
-        }
-      }
-      window.texSafeSyncNativeStatus = syncNativeStatus;
-
-      // --- 設定の読み込み・適用・UI反映 ---
       function loadSettings() {
         try {
           const raw = safeGetStorage(KEY_SETTINGS);
@@ -1345,7 +1243,6 @@ https://example.com/article</textarea>
         setTabHist.classList.toggle('active', settings.defaultTab === 'history');
 
         syncThemeButtonsInSettings();
-        syncNativeStatus();
       }
 
       function syncThemeButtonsInSettings() {
@@ -1362,7 +1259,7 @@ https://example.com/article</textarea>
       function openSettingsModal() {
         const ver = (isNative && window.AndroidBridge.getAppVersion)
           ? window.AndroidBridge.getAppVersion()
-          : '2.5';
+          : '2.6';
         settingsVersion.textContent = 'v' + ver;
         applySettingsToUI();
         settingsModal.classList.add('active');
@@ -1706,7 +1603,6 @@ https://example.com/article</textarea>
       }
       window.texSafeReceiveClipboard = receiveExternalClipboard;
 
-      // バッチ（複数件）をキューからまとめて受信（TS copy / 通知 / 裏回収の貯金を一気に反映）
       function receiveClipboardBatch(items) {
         if (!Array.isArray(items) || items.length === 0) return;
         clipboardList = parseList(KEY_CLIPBOARD);
@@ -1914,52 +1810,10 @@ https://example.com/article</textarea>
         setCursorToEnd();
       }
 
-      // --- 設定モーダルイベント ---
       settingsClose.addEventListener('click', closeSettingsModal);
       settingsModal.addEventListener('click', (e) => {
         if (e.target === settingsModal) closeSettingsModal();
       });
-
-      setNotifOff.addEventListener('click', () => {
-        if (isNative && window.AndroidBridge.setNotificationEnabled) {
-          window.AndroidBridge.setNotificationEnabled(false);
-        } else {
-          nativeStatus.notifEnabled = false;
-          syncNativeStatus();
-        }
-      });
-      setNotifOn.addEventListener('click', () => {
-        if (isNative && window.AndroidBridge.setNotificationEnabled) {
-          window.AndroidBridge.setNotificationEnabled(true);
-        } else {
-          nativeStatus.notifEnabled = true;
-          syncNativeStatus();
-          showToast('HTMLテストでは通知は出ません');
-        }
-      });
-
-      setA11yBtn.addEventListener('click', () => {
-        if (isNative && window.AndroidBridge.openAccessibilitySettings) {
-          window.AndroidBridge.openAccessibilitySettings();
-        } else {
-          showToast('Android設定の「ユーザー補助」を開きます');
-        }
-      });
-
-      function chooseBgMode(mode) {
-        if (isNative && window.AndroidBridge.setBgCaptureMode) {
-          window.AndroidBridge.setBgCaptureMode(mode);
-          if (mode !== 'off' && !nativeStatus.a11yGranted) {
-            showToast('右上の「権限: OFF」からユーザー補助をONにしてください');
-          }
-        } else {
-          nativeStatus.bgMode = mode;
-          syncNativeStatus();
-        }
-      }
-      setBgOff.addEventListener('click', () => chooseBgMode('off'));
-      setBgCopy.addEventListener('click', () => chooseBgMode('copy'));
-      setBgBoth.addEventListener('click', () => chooseBgMode('both'));
 
       setUrlCutOff.addEventListener('click', () => {
         settings.shareUrlCut = false;
@@ -2056,7 +1910,6 @@ https://example.com/article</textarea>
         showToast('システム設定に合わせました');
       });
 
-      // --- 定型文長押しメニュー ---
       function openTemplateMenu(index) {
         activeTplMenuIndex = index;
         const isFirst = index === 0;
