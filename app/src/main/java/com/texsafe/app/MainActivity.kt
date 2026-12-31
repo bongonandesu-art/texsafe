@@ -1,27 +1,21 @@
 package com.texsafe.app
 
-import android.Manifest
 import android.annotation.SuppressLint
 import android.content.ClipData
 import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
-import android.provider.Settings
-import android.text.TextUtils
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.app.ActivityCompat
-import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -37,10 +31,6 @@ class MainActivity : AppCompatActivity() {
     private var pendingReboot = false
     private var pendingSharedText: String? = null
     private var pendingClipboardCheck = false
-
-    companion object {
-        private const val REQ_POST_NOTIFICATIONS = 1001
-    }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -101,9 +91,6 @@ class MainActivity : AppCompatActivity() {
         checkDeviceReboot()
         handleIntent(intent)
 
-        // 常駐通知がON設定なら表示を復帰
-        ClipboardStore.syncNotificationState(this)
-
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 if (isPageLoaded) {
@@ -123,40 +110,15 @@ class MainActivity : AppCompatActivity() {
         handleIntent(intent)
     }
 
-    override fun onResume() {
-        super.onResume()
-        if (isPageLoaded) {
-            // 設定画面（ユーザー補助や通知許可）から戻った時に状態を最新化
-            webView.evaluateJavascript("window.texSafeSyncNativeStatus && window.texSafeSyncNativeStatus();", null)
-        }
-    }
-
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) {
-            ClipboardStore.syncNotificationState(this)
             webView.post {
                 if (isPageLoaded) {
                     flushClipboardQueueAndCurrent()
                 } else {
                     pendingClipboardCheck = true
                 }
-            }
-        }
-    }
-
-    override fun onRequestPermissionsResult(
-        requestCode: Int,
-        permissions: Array<out String>,
-        grantResults: IntArray
-    ) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == REQ_POST_NOTIFICATIONS) {
-            val granted = grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
-            ClipboardStore.setNotificationEnabled(this, granted)
-            ClipboardStore.syncNotificationState(this)
-            if (isPageLoaded) {
-                webView.evaluateJavascript("window.texSafeSyncNativeStatus && window.texSafeSyncNativeStatus();", null)
             }
         }
     }
@@ -206,14 +168,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun flushClipboardQueueAndCurrent() {
-        // 1. TS copy / TS cut / 通知保存 / 裏回収が貯めたキューを古い順に流し込む
         val queued = ClipboardStore.drainQueue(this)
         if (queued.isNotEmpty()) {
             val jsonArr = JSONArray(queued).toString()
             webView.evaluateJavascript("window.texSafeReceiveClipboardBatch && window.texSafeReceiveClipboardBatch($jsonArr);", null)
         }
-
-        // 2. 最後に復帰時点の最新クリップボード1件もチェック（方法A）
         readAndDispatchCurrentClipboard()
     }
 
@@ -235,23 +194,6 @@ class MainActivity : AppCompatActivity() {
             val quoted = JSONObject.quote(text)
             webView.evaluateJavascript("window.texSafeReceiveClipboard && window.texSafeReceiveClipboard($quoted);", null)
         }
-    }
-
-    private fun isAccessibilityPermissionGranted(): Boolean {
-        val expectedComponent = "$packageName/${TexSafeAccessibilityService::class.java.name}"
-        val enabledServices = Settings.Secure.getString(
-            contentResolver,
-            Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
-        ) ?: return false
-
-        val splitter = TextUtils.SimpleStringSplitter(':')
-        splitter.setString(enabledServices)
-        while (splitter.hasNext()) {
-            if (splitter.next().equals(expectedComponent, ignoreCase = true)) {
-                return true
-            }
-        }
-        return false
     }
 
     inner class AndroidBridge {
@@ -279,59 +221,9 @@ class MainActivity : AppCompatActivity() {
         fun getAppVersion(): String {
             return try {
                 val pInfo = packageManager.getPackageInfo(packageName, 0)
-                pInfo.versionName ?: "2.5"
+                pInfo.versionName ?: "2.6"
             } catch (e: Exception) {
-                "2.5"
-            }
-        }
-
-        @JavascriptInterface
-        fun getNativeStatus(): String {
-            val obj = JSONObject()
-            obj.put("notifEnabled", ClipboardStore.isNotificationEnabled(this@MainActivity))
-            obj.put("notifGranted", ClipboardStore.hasNotificationPermission(this@MainActivity))
-            obj.put("bgMode", ClipboardStore.getBgMode(this@MainActivity))
-            obj.put("a11yGranted", isAccessibilityPermissionGranted())
-            return obj.toString()
-        }
-
-        @JavascriptInterface
-        fun setNotificationEnabled(enabled: Boolean) {
-            runOnUiThread {
-                if (enabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    val granted = ContextCompat.checkSelfPermission(
-                        this@MainActivity,
-                        Manifest.permission.POST_NOTIFICATIONS
-                    ) == PackageManager.PERMISSION_GRANTED
-                    if (!granted) {
-                        ActivityCompat.requestPermissions(
-                            this@MainActivity,
-                            arrayOf(Manifest.permission.POST_NOTIFICATIONS),
-                            REQ_POST_NOTIFICATIONS
-                        )
-                        return@runOnUiThread
-                    }
-                }
-                ClipboardStore.setNotificationEnabled(this@MainActivity, enabled)
-                ClipboardStore.syncNotificationState(this@MainActivity)
-                webView.evaluateJavascript("window.texSafeSyncNativeStatus && window.texSafeSyncNativeStatus();", null)
-            }
-        }
-
-        @JavascriptInterface
-        fun setBgCaptureMode(mode: String) {
-            ClipboardStore.setBgMode(this@MainActivity, mode)
-            runOnUiThread {
-                webView.evaluateJavascript("window.texSafeSyncNativeStatus && window.texSafeSyncNativeStatus();", null)
-            }
-        }
-
-        @JavascriptInterface
-        fun openAccessibilitySettings() {
-            runOnUiThread {
-                try {
-                    startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-                } catch (e: Exception) {}
+                "2.6"
             }
         }
     }
